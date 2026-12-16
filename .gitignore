@@ -13,3 +13,5 @@ site/codec/aac/aac.wasm
 deploy/.wrangler/
 /a.out.*
 /bin/
+/dist/
+/wasmvoice

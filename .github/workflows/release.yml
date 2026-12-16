@@ -1,0 +1,68 @@
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    uses: ./.github/workflows/test.yml
+
+  release:
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      # The engine files, the AAC encoder and the upstream source archives, for the pins in engine/.
+      - id: engine-cache
+        uses: actions/cache@v6
+        with:
+          path: |
+            site/engine
+            site/codec/aac/aac.js
+            site/codec/aac/aac.wasm
+            .deploy/source-cache
+          key: engine-${{ hashFiles('engine/families.json', 'engine/aac/ffmpeg.json', 'engine/build.sh', 'engine/aac/build.sh') }}
+
+      - name: Build the engine
+        if: steps.engine-cache.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+          EMSCRIPTEN=$(node -p 'require("./engine/families.json").emscripten')
+          AUDIO_CPP_REPO=$(node -p 'require("./engine/families.json").audioCpp.repo')
+          AUDIO_CPP_COMMIT=$(node -p 'require("./engine/families.json").audioCpp.commit')
+          export EMSDK_PYTHON="$(command -v python3)"
+          git clone --depth 1 https://github.com/emscripten-core/emsdk.git .toolchain/emsdk
+          (cd .toolchain/emsdk && ./emsdk install "$EMSCRIPTEN" && ./emsdk activate "$EMSCRIPTEN")
+          git init -q engine/.src/audio.cpp
+          git -C engine/.src/audio.cpp fetch --depth 1 "$AUDIO_CPP_REPO" "$AUDIO_CPP_COMMIT"
+          git -C engine/.src/audio.cpp checkout -q FETCH_HEAD
+          # The build scripts name the maintainer's Python; here it is the runner's. Put back after the build.
+          sed -i "s|^export EMSDK_PYTHON=.*|export EMSDK_PYTHON=$EMSDK_PYTHON|" engine/build.sh engine/aac/build.sh
+          engine/build.sh all
+          engine/aac/build.sh
+          git checkout -- engine/build.sh engine/aac/build.sh
+          node tools/check-engine-sizes.mjs
+          node deploy/source-archives.mjs
+
+      - uses: goreleaser/goreleaser-action@v7
+        with:
+          version: "~> v2"
+          args: release --clean
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
