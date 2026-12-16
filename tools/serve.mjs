@@ -1,9 +1,9 @@
-// Local dev server for site/. Sends the headers that cross-origin isolation needs.
+// The server that the browser checks and make-clips start in their own process: site/ with the headers that
+// cross-origin isolation needs. To run the site by hand, use the Go server (cmd/wasmvoice, see README.md).
 import http from "node:http";
 import { pipeline } from "node:stream";
-import { createReadStream, existsSync, realpathSync, statSync } from "node:fs";
+import { createReadStream, realpathSync, statSync } from "node:fs";
 import { join, resolve, extname, sep } from "node:path";
-import { fileURLToPath } from "node:url";
 
 const TYPES = {
   ".html": "text/html; charset=utf-8",
@@ -85,44 +85,5 @@ export function createServer({ root, mirrorDir, log = (line) => console.error(li
       // A client that leaves early is no read error.
       if (error && error.code !== "ERR_STREAM_PREMATURE_CLOSE") log(`serve: ${file}: ${error.code ?? error.message}`);
     });
-  });
-}
-
-const REPO = fileURLToPath(new URL("../", import.meta.url));
-
-const USAGE = "usage: node tools/serve.mjs [--port 8590] [--mirror <dir>] [--staged]";
-
-/**
- * --staged serves the deploy folder that deploy/stage-site.mjs makes (it adds /source/ and the Kokoro README).
- * @param {string[]} argv @returns {{ port: number, mirrorDir?: string, root: string }}
- */
-export function parseServeArgs(argv, { repo = REPO } = {}) {
-  const options = { port: 8590, mirrorDir: undefined, root: join(repo, "site") };
-  for (let i = 0; i < argv.length; i++) {
-    const name = argv[i];
-    const value = () => {
-      const v = argv[++i];
-      if (v === undefined || v.startsWith("--")) throw new Error(`${name} needs a value`);
-      return v;
-    };
-    if (name === "--port") {
-      const v = value();
-      if (!/^\d+$/.test(v) || Number(v) > 65535) throw new Error(`--port ${v} is not a port number`);
-      options.port = Number(v);
-    } else if (name === "--mirror") options.mirrorDir = value();
-    else if (name === "--staged") options.root = join(repo, ".deploy/site");
-    else throw new Error(`unknown option ${name}`);
-  }
-  return options;
-}
-
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  let options;
-  try { options = parseServeArgs(process.argv.slice(2)); } catch (e) { console.error(`${e.message}\n${USAGE}`); process.exit(2); }
-  const { port, mirrorDir, root } = options;
-  if (!existsSync(root)) { console.error(`${root} does not exist; run node deploy/stage-site.mjs test first`); process.exit(2); }
-  const server = createServer({ root, mirrorDir });
-  server.listen(port, "127.0.0.1", () => {
-    console.log(`wasmvoice: http://127.0.0.1:${server.address().port}/${root.endsWith(".deploy/site") ? " (the staged deploy folder)" : ""}`);
   });
 }

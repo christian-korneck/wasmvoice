@@ -12,3 +12,4 @@ site/codec/aac/aac.wasm
 .deploy/
 deploy/.wrangler/
 /a.out.*
+/bin/
