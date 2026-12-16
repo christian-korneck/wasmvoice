@@ -17,8 +17,9 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24
-      # The deploy scan tests need a git user.email to look for.
+      # The deploy scan tests need a git user.email and the private words file (here empty) to look for.
       - run: git config --global user.email ci@example.invalid
+      - run: mkdir -p ~/.config/wasmvoice && printf '# empty in CI\n' > ~/.config/wasmvoice/private-words
       - run: npm test
 
   go:
