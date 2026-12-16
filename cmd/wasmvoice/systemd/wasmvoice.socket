@@ -1,0 +1,8 @@
+[Unit]
+Description=wasmvoice local site (socket)
+
+[Socket]
+ListenStream={{.Addr}}
+
+[Install]
+WantedBy=sockets.target

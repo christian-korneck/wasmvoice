@@ -65,9 +65,18 @@ The site is plain JavaScript modules, HTML and CSS in `site/`, with no framework
 
 ### Start the local server
 
-    node tools/serve.mjs [--port 8590] [--mirror <dir>] [--staged]
+The local server is a Go program (Go 1.26) that builds to one static executable with all of `site/` inside it. Build the engine first (see below), because the executable holds what `site/` holds when it is built. Build it again after any change to `site/`.
 
-It serves `site/` on `127.0.0.1` with the cross-origin isolation headers. With `--mirror`, the URL `/hf-mirror/<path>` serves `<dir>/<path>`. With `--staged`, it serves the deploy folder `.deploy/site` instead (make it with `node deploy/stage-site.mjs test`): only that folder has the `/source/` files and the Kokoro README that the notices link to.
+    CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o bin/wasmvoice ./cmd/wasmvoice
+    bin/wasmvoice [-addr 127.0.0.1:8590] [-mirror <dir>] [-dir <dir>] [-idle 3m]
+
+It serves the site on `127.0.0.1:8590` with the cross-origin isolation headers. With `-mirror`, the URL `/hf-mirror/<path>` serves `<dir>/<path>`. With `-dir`, it serves that folder from disk instead of its built-in files, for example `-dir .deploy/site`, the deploy folder (make it with `node deploy/stage-site.mjs test`): only that folder has the `/source/` files and the Kokoro README that the notices link to.
+
+To have systemd start the server on the first request and stop it after 3 idle minutes (socket activation, as a user service):
+
+    bin/wasmvoice --install-systemd [-addr 127.0.0.1:8590] [-idle 3m] [-mirror <dir>] [-dir <dir>]
+
+It copies the executable to `~/.local/bin/wasmvoice`, writes `wasmvoice.socket` and `wasmvoice.service` to `~/.config/systemd/user/` with the flags given, and runs `systemctl --user daemon-reload` and `systemctl --user enable --now wasmvoice.socket`. Then open http://127.0.0.1:8590. After a rebuild, the same command installs the new executable. `bin/wasmvoice --uninstall-systemd` stops and removes the socket and the service; it leaves the executable in `~/.local/bin`. Started without socket activation, the server runs until it is stopped.
 
 ### Build the engine
 

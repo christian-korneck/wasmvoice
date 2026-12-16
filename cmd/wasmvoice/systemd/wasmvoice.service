@@ -1,0 +1,8 @@
+[Unit]
+Description=wasmvoice local site (socket activated, stops when idle)
+Requires=wasmvoice.socket
+After=wasmvoice.socket
+
+[Service]
+Type=notify
+ExecStart=%h/.local/bin/wasmvoice {{.Args}}

@@ -2,11 +2,9 @@ import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import http from "node:http";
 import { chmodSync, mkdtempSync, mkdirSync, symlinkSync, writeFileSync, rmSync } from "node:fs";
-import { spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { fileURLToPath } from "node:url";
-import { createServer, parseServeArgs } from "../tools/serve.mjs";
+import { createServer } from "../tools/serve.mjs";
 
 let tmp, server, url, port;
 
@@ -85,29 +83,6 @@ test("a directory URL serves its index.html", async () => {
 
 test("an unknown file is 404", async () => {
   assert.equal((await fetch(url + "/nope.txt")).status, 404);
-});
-
-test("the options: the port, the mirror folder, and --staged for the staged deploy folder", () => {
-  assert.deepEqual(parseServeArgs([], { repo: "/r" }), { port: 8590, mirrorDir: undefined, root: "/r/site" });
-  assert.deepEqual(parseServeArgs(["--port", "0", "--mirror", "/m"], { repo: "/r" }), { port: 0, mirrorDir: "/m", root: "/r/site" });
-  // The notices link /source/ and the Kokoro README, which only the staged folder has.
-  assert.equal(parseServeArgs(["--staged"], { repo: "/r" }).root, "/r/.deploy/site");
-});
-
-test("a bad port, an option without its value and an unknown option are refused", () => {
-  for (const port of ["abc", "-1", "70000", "1.5", ""]) assert.throws(() => parseServeArgs(["--port", port]), /not a port number/, port);
-  assert.throws(() => parseServeArgs(["--port", "0", "--mirror"]), /--mirror needs a value/);
-  assert.throws(() => parseServeArgs(["--mirror", "--port", "0"]), /--mirror needs a value/);
-  assert.throws(() => parseServeArgs(["--port"]), /--port needs a value/);
-  assert.throws(() => parseServeArgs(["--port", "0", "--mirorr", "/m"]), /unknown option --mirorr/);
-});
-
-test("the server refuses a bad port with a message, not a stack trace", () => {
-  const r = spawnSync("node", [fileURLToPath(new URL("../tools/serve.mjs", import.meta.url)), "--port", "abc"], { encoding: "utf8", timeout: 10_000 });
-  assert.equal(r.status, 2, r.stderr);
-  assert.match(r.stderr, /--port abc is not a port number/);
-  assert.match(r.stderr, /usage: node tools\/serve\.mjs/);
-  assert.ok(!/at .*serve\.mjs:\d+/.test(r.stderr), r.stderr);
 });
 
 test("a range whose end is before its start is ignored: the whole file, 200", async () => {
