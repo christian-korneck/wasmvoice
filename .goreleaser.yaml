@@ -1,0 +1,69 @@
+# The Go server (cmd/wasmvoice) with site/ built in. The release workflow builds the engine into site/
+# first; without it the binaries hold a site that cannot narrate.
+version: 2
+project_name: wasmvoice
+
+builds:
+  - id: wasmvoice
+    main: ./cmd/wasmvoice
+    binary: wasmvoice
+    env: [CGO_ENABLED=0]
+    flags: [-trimpath]
+    ldflags: ["-s -w"]
+    goos: [linux, windows, darwin]
+    goarch: [amd64, arm64, arm, "386"]
+    ignore:
+      - { goos: windows, goarch: arm }
+      - { goos: windows, goarch: "386" }
+      - { goos: darwin, goarch: arm }
+      - { goos: darwin, goarch: "386" }
+
+archives:
+  - id: zip
+    formats: [zip]
+    name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}{{ with .Arm }}v{{ . }}{{ end }}"
+    files: [LICENSE]
+
+nfpms:
+  - id: packages
+    ids: [wasmvoice]
+    package_name: wasmvoice
+    vendor: wasmvoice
+    homepage: https://wasmvoice.com
+    maintainer: wasmvoice
+    description: Local server for wasmvoice, which turns books and text into audiobooks in the browser.
+    # Apache-2.0 for wasmvoice; the built-in engine files hold eSpeak-ng (GPL-3.0-or-later) and FFmpeg (LGPL-2.1-or-later).
+    license: Apache-2.0 AND GPL-3.0-or-later AND LGPL-2.1-or-later
+    formats: [deb, rpm, apk, archlinux, msix]
+    bindir: /usr/bin
+    file_name_template: "{{ .ConventionalFileName }}"
+    contents:
+      # The logos that the MSIX manifest names, at the same paths inside the package.
+      - { src: packaging/msix/logo.png, dst: assets/logo.png, packager: msix }
+      - { src: packaging/msix/logo44.png, dst: assets/logo44.png, packager: msix }
+    archlinux:
+      packager: wasmvoice
+    msix:
+      publisher: CN=wasmvoice
+      properties:
+        display_name: wasmvoice
+        publisher_display_name: wasmvoice
+        logo: assets/logo.png
+      applications:
+        - id: wasmvoice
+          executable: wasmvoice.exe
+          visual_elements:
+            display_name: wasmvoice
+            description: Local server for wasmvoice
+            square150x150_logo: assets/logo.png
+            square44x44_logo: assets/logo44.png
+
+checksum:
+  name_template: checksums.txt
+
+release:
+  # The Corresponding Source of the engine files (audio.cpp, eSpeak-ng, FFmpeg), made by deploy/source-archives.mjs.
+  extra_files:
+    - glob: ./.deploy/source-cache/*.tar.gz*
+  footer: |
+    The binaries include the engine files. Their upstream source (audio.cpp, eSpeak-ng, FFmpeg) is attached to this release; join split archives with `cat NAME.part* > NAME`.
