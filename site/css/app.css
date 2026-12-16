@@ -218,7 +218,7 @@ input[type="checkbox"], input[type="range"] { accent-color: var(--accent); }
 .site-links { display: flex; gap: 16px; margin-top: auto; padding-top: 8px; }
 /* "+ Add a book" and the footer line are the phone's (the 640 px query); here the row is the list alone. */
 .books-row { display: contents; }
-#add-book, .page-foot { display: none; }
+#add-book, #paste-book-phone, .page-foot { display: none; }
 
 /* Covers: the book's image, or cloth in the colours of cover.js with the title, a rule and the author. */
 .cover { display: block; width: 100%; aspect-ratio: 2 / 3; border-radius: 3px 6px 6px 3px; background-color: var(--line); object-fit: cover; box-shadow: 0 2px 6px var(--shadow); }
@@ -455,6 +455,28 @@ details pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; }
 .intro[open] { display: flex; align-items: center; justify-content: center; }
 .intro-box { max-width: 34rem; padding: 28px 32px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); box-shadow: 0 10px 30px var(--shadow); }
 .intro-box h1 { margin: 0 0 12px; font-family: var(--serif); font-size: 30px; font-weight: 600; line-height: 1.15; }
+/* Paste text: the intro's dialog, wider, with a title field and a text box. */
+.paste-box { width: 100%; max-width: 46rem; max-height: 100%; overflow-y: auto; }
+.paste-field { display: block; margin: 0 0 12px; }
+.paste-field input {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 4px;
+  padding: 0 16px;
+  border: 1px solid var(--edge);
+  border-radius: 22px;
+  background: var(--panel);
+}
+#paste-text {
+  display: block;
+  width: 100%;
+  padding: 14px 16px;
+  border: 1px solid var(--edge);
+  border-radius: 14px;
+  background: var(--panel);
+  resize: vertical;
+}
 
 /* The notices and privacy pages. */
 .doc-page { max-width: 46rem; margin: 0 auto; padding: 32px 24px 56px; }
@@ -513,7 +535,7 @@ details pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; }
   #books-list .item-title:hover:not(:disabled) { text-decoration: none; }
   #books-list .item-state { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: 11px; line-height: 1.3; }
   #books-list .remove { display: none; }
-  #add-book {
+  #add-book, #paste-book-phone {
     display: block;
     flex: none;
     width: 72px;
@@ -526,7 +548,7 @@ details pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; }
     font-size: 12px;
     line-height: 1.3;
   }
-  #add-book:hover { border-color: var(--accent); color: var(--accent); }
+  #add-book:hover, #paste-book-phone:hover { border-color: var(--accent); color: var(--accent); }
   .drop, .storage-line, .site-links { display: none; }
 
   .tool { padding: 14px 20px 24px; }

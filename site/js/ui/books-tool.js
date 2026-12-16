@@ -5,6 +5,7 @@ import { defaultLanguage, supportsLanguage } from "../catalogue/catalogue.js";
 import { makeM4b } from "../audio/encoder-client.js";
 import { BookError } from "../books/book.js";
 import { importBook } from "../books/import.js";
+import { textAsFile } from "../books/txt.js";
 import { deviceClass } from "../features.js";
 import { addBookFromFile, bookSpaceNeeded } from "../jobs/add-book.js";
 import { chunkCounts, chapterFile } from "../jobs/convert-book.js";
@@ -424,6 +425,28 @@ export function createBooksTool({
     fileInput.value = "";
     addFiles(files).catch(showError);
   };
+  // Pasted text: the dialog's title and text become a TXT book, by the same way as a chosen file.
+  const pasteDialog = $("paste-dialog");
+  const pasteTitle = $("paste-title");
+  const pasteText = $("paste-text");
+  const pasteMake = $("paste-make");
+  pasteText.oninput = () => { pasteMake.disabled = pasteText.value.trim() === ""; };
+  for (const id of ["paste-book", "paste-book-phone"]) {
+    $(id).onclick = () => {
+      pasteDialog.showModal();
+      pasteText.focus();
+    };
+  }
+  $("paste-cancel").onclick = () => pasteDialog.close();
+  pasteMake.onclick = () => {
+    const file = textAsFile({ title: pasteTitle.value, text: pasteText.value });
+    pasteDialog.close();
+    pasteTitle.value = "";
+    pasteText.value = "";
+    pasteMake.disabled = true;
+    addFiles([file]).catch(showError);
+  };
+
   const carriesFiles = (event) => event.dataTransfer?.types.includes("Files") === true;
   drop.addEventListener("dragover", (event) => carriesFiles(event) && drop.classList.add("over"));
   drop.addEventListener("dragleave", () => drop.classList.remove("over"));

@@ -39,6 +39,22 @@ export function parseTxt(bytes, { fileName }) {
   return { title, author, language: null, chapters: cleanChapters(chapters), cover: null };
 }
 
+/** The longest title that a pasted text takes from its first line. */
+const PASTED_TITLE_CHARS = 60;
+
+/**
+ * Pasted text as a TXT file for importBook: the file name gives the book its title. Without a title, the
+ * first line of the text (at most 60 characters) is the title, else "Pasted text".
+ * @param {{ title: string, text: string }} input
+ * @returns {{ name: string, arrayBuffer(): Promise<ArrayBuffer> }}
+ */
+export function textAsFile({ title, text }) {
+  const firstLine = text.split("\n").map((l) => l.trim()).find(Boolean) ?? "";
+  const named = title.replace(/\s+/g, " ").trim() || [...firstLine].slice(0, PASTED_TITLE_CHARS).join("").trim() || "Pasted text";
+  const bytes = new TextEncoder().encode(text);
+  return { name: `${named.replace(/[/\\]/g, "-")}.txt`, arrayBuffer: async () => bytes.buffer };
+}
+
 /**
  * Valid UTF-8 as it is; a UTF-8 file with a few stray bytes loses them; anything else is read as Windows-1252
  * (Latin-1 Project Gutenberg files).

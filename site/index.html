@@ -22,6 +22,20 @@
   </div>
 </dialog>
 
+<dialog id="paste-dialog" class="intro" aria-labelledby="paste-dialog-title">
+  <form class="intro-box paste-box" method="dialog">
+    <h1 id="paste-dialog-title">Paste text</h1>
+    <label class="paste-field">Title <input id="paste-title" type="text" placeholder="The first line of the text"></label>
+    <label for="paste-text" class="visually-hidden">Text for the audiobook</label>
+    <textarea id="paste-text" rows="14" placeholder="Paste or type the text here. Lines like &quot;Chapter 1&quot; start chapters."></textarea>
+    <p class="muted small">The text stays on this device.</p>
+    <div class="actions">
+      <button id="paste-make" class="primary" type="button" disabled>Make the audiobook</button>
+      <button id="paste-cancel" type="button">Cancel</button>
+    </div>
+  </form>
+</dialog>
+
 <div id="app" class="app" hidden>
   <header class="top">
     <span class="name"><svg class="logo-mark" width="26" height="26" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M0 0h24.6a7.4 7.4 0 0 0 14.8 0H64v64H0z" fill="#F26A2E"/><path d="M20 0a12 12 0 0 0 24 0M14 0a18 18 0 0 0 36 0M8 0a24 24 0 0 0 48 0" fill="none" stroke="#1C1917" stroke-width="2.4"/><path d="M5 48h7.5l2.5-8 3.5 16 3.5-11 3.5 11 3.5-16 2.5 8h6l2.5-8 4.5 16 4.5-16 2.5 8h7.5" fill="none" stroke="#1C1917" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M15.26 41.17L18.5 56 22 45 25.5 56 28.74 41.17M40.33 41.16L44.5 56 48.67 41.16" fill="none" stroke="#F26A2E" stroke-width="0.45" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="name-text">wasmvoice</span></span>
@@ -42,6 +56,7 @@
     <div class="books-row">
       <ul id="books-list" class="items" aria-labelledby="books-heading"></ul>
       <button id="add-book" type="button">+ Add a book</button>
+      <button id="paste-book-phone" type="button">+ Paste text</button>
     </div>
     <p id="drop-status" class="status small drop-status" role="status"></p>
     <h2 id="shelf-heading">Narrations</h2>
@@ -49,6 +64,7 @@
     <div id="drop" class="drop">
       <span>+ Drop a book here</span>
       <button id="choose-book" type="button">or choose a file</button>
+      <button id="paste-book" type="button">or paste text</button>
       <input type="file" id="book-file" multiple accept=".epub,.pdf,.txt,application/epub+zip,application/pdf,text/plain" hidden>
     </div>
     <p class="muted small storage-line"><span id="storage"></span> <button id="manage" class="link" type="button">Manage</button></p>
